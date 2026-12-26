@@ -1,0 +1,12 @@
+{
+  "name": "sidetrip",
+  "description": "Le skill de Sidetrip, le store privé pour tester ses APK.",
+  "owner": { "name": "HagridLeVrai" },
+  "plugins": [
+    {
+      "name": "sidetrip",
+      "source": "./plugin",
+      "description": "Publie tes APK sur Sidetrip et traite les retours envoyés depuis ton téléphone."
+    }
+  ]
+}

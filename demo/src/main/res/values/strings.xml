@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Démo Sidetrip</string>
+    <string name="hint">Garde trois doigts posés sur l’écran, ou touche un bouton.</string>
+    <string name="report">Signaler</string>
+    <string name="crash">Planter</string>
+    <string name="tap">Compter</string>
+    <string name="count">Compteur : %1$d</string>
+</resources>

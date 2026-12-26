@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Android hides the other apps by default: without this, Sidetrip would not be found. -->
+    <queries>
+        <package android:name="io.github.hagridlevrai.sidetrip" />
+    </queries>
+
+    <application>
+        <!-- Starts the probe by itself, and lends the screenshot to Sidetrip. -->
+        <provider
+            android:name="io.github.hagridlevrai.sidetrip.probe.ProbeProvider"
+            android:authorities="${applicationId}.sidetrip.probe"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>
