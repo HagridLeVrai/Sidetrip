@@ -4,6 +4,7 @@ Claude te fait une app. Sidetrip l'amène sur ton téléphone, puis ramène tes 
 
 ## Ce que fait l'app
 
+<!-- The non-breaking spaces keep the columns wide enough on a phone, where they scroll sideways. -->
 <table>
 <tr>
 <td width="33%" valign="top">
@@ -11,7 +12,7 @@ Claude te fait une app. Sidetrip l'amène sur ton téléphone, puis ramène tes 
 <source media="(prefers-color-scheme: dark)" srcset="docs/install-dark.png">
 <img src="docs/install-light.png" width="100%" alt="La page d’une app, avec le bouton Mettre à jour et les nouveautés de la version">
 </picture>
-<h3>Installer</h3>
+<h3>Installer&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
 Tous tes APK au même endroit, avec les nouveautés de chaque version. Les mises à jour passent sans confirmation à partir d'Android 12, et tu peux revenir en arrière.
 </td>
 <td width="33%" valign="top">
@@ -19,7 +20,7 @@ Tous tes APK au même endroit, avec les nouveautés de chaque version. Les mises
 <source media="(prefers-color-scheme: dark)" srcset="docs/report-dark.png">
 <img src="docs/report-light.png" width="100%" alt="Une capture d’écran où le bug est entouré en rouge, avec le choix entre plantage, lenteur, bug et idée">
 </picture>
-<h3>Signaler</h3>
+<h3>Signaler&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
 Partage une capture vers Sidetrip, entoure ce qui cloche, écris ou dicte. La version, le téléphone et le journal partent avec.
 </td>
 <td width="33%" valign="top">
@@ -27,7 +28,7 @@ Partage une capture vers Sidetrip, entoure ce qui cloche, écris ou dicte. La ve
 <source media="(prefers-color-scheme: dark)" srcset="docs/follow-dark.png">
 <img src="docs/follow-light.png" width="100%" alt="La discussion avec Claude : la correction, la nouvelle version à installer, et les boutons Toujours là et C’est corrigé">
 </picture>
-<h3>Suivre</h3>
+<h3>Suivre&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
 Chaque retour est une discussion. Claude propose des réponses toutes faites, annonce la version corrigée, et c'est toi qui dis si c'est réglé.
 </td>
 </tr>
