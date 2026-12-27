@@ -1,7 +1,7 @@
 {
   "name": "sidetrip",
   "description": "Publie tes APK sur Sidetrip et traite les retours envoyés depuis ton téléphone.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": { "name": "HagridLeVrai" },
   "homepage": "https://github.com/HagridLeVrai/Sidetrip",
   "repository": "https://github.com/HagridLeVrai/Sidetrip"

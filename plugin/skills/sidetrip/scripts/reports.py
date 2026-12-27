@@ -11,6 +11,7 @@
 Uses the gh command, or a token in GH_TOKEN. Only the Python standard library is needed.
 """
 import argparse
+import base64
 import datetime
 import json
 import os
@@ -77,6 +78,12 @@ class GitHub:
             if len(batch) < 100:
                 return items
             page += 1
+
+    def picture(self, path):
+        """In base64: gh takes a raw picture for text and stops at its first odd byte."""
+        file = self.call("GET", f"contents/{path}?ref=feedback")
+        # Above 1 MB, GitHub gives the content by its blob only.
+        return base64.b64decode(file.get("content") or self.call("GET", f"git/blobs/{file['sha']}")["content"])
 
     def issue(self, number):
         return self.call("GET", f"issues/{number}")
@@ -159,7 +166,7 @@ def show(hub, args):
         print(f"\n--- {author}, {entry['created_at']}\n{text}")
         for path in meta.get("captures", []):
             file = folder / Path(path).name
-            file.write_bytes(hub.call("GET", f"contents/{path}?ref=feedback", raw=True))
+            file.write_bytes(hub.picture(path))
             print(f"Capture à regarder : {file}")
 
 
