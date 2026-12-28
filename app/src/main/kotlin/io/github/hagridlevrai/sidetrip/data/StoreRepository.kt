@@ -30,6 +30,8 @@ class StoreRepository(
         val entries: List<StoreEntry> = emptyList(),
         /** Newest version already announced, per app. */
         val announced: Map<String, Long> = emptyMap(),
+        /** What the app knew how to read in a manifest when it wrote this. */
+        val format: Int = 0,
     )
 
     private val cacheFile = File(dir, "catalogue.json")
@@ -78,7 +80,9 @@ class StoreRepository(
                 manifestSha = file.sha,
                 iconSha = icon?.sha,
                 apks = manifest.releases.mapNotNull { release ->
-                    byPath["apps/$folder/${release.apk}"]?.let { release.versionCode to ApkBlob(it.sha, it.size) }
+                    val blob = byPath["apps/$folder/${release.apk}"]?.let { ApkBlob(it.sha, it.size) }
+                        ?: release.asset?.let { ApkBlob("asset-$it", release.size, it) }
+                    blob?.let { release.versionCode to it }
                 }.toMap(),
             )
         }
@@ -124,10 +128,16 @@ class StoreRepository(
         withContext(Dispatchers.IO) { cacheFile.writeAtomically(AppJson.encodeToString(next)) }
     }
 
-    private fun readCache(): Cache =
-        runCatching { AppJson.decodeFromString<Cache>(cacheFile.readText()) }.getOrDefault(Cache())
+    private fun readCache(): Cache {
+        val kept = runCatching { AppJson.decodeFromString<Cache>(cacheFile.readText()) }.getOrDefault(Cache())
+        if (kept.format == FORMAT) return kept
+        // An older app left out what it did not know: everything stays on screen, and is read again at the next sync.
+        return kept.copy(etag = null, entries = kept.entries.map { it.copy(manifestSha = "") }, format = FORMAT)
+    }
 
     private companion object {
+        /** To raise when [Release] or [AppManifest] gains a field. */
+        const val FORMAT = 1
         val MANIFEST = Regex("""apps/([^/]+)/app\.json""")
         val ICON_NAMES = listOf("icon.png", "icon.webp")
     }

@@ -70,6 +70,25 @@ class GitHub:
             raise Stop(f"GitHub refuse {method} {path} : {error}")
         return answer if raw else json.loads(answer or b"null")
 
+    def upload(self, release, file):
+        """Adds a file to a GitHub release and gives its id. It goes from the disk to GitHub, never whole in memory."""
+        base = self.base or "https://uploads.github.com"
+        url = f"{base}/repos/{self.repo}/releases/{release}/assets?name={urllib.parse.quote(file.name)}"
+        kind = "application/vnd.android.package-archive"
+        if self.gh:
+            done = subprocess.run([self.gh, "api", "-X", "POST", "-H", f"Content-Type: {kind}", url, "--input", str(file)], capture_output=True)
+            if done.returncode:
+                raise Stop(f"GitHub refuse l'envoi de {file.name} : {done.stderr.decode(errors='replace').strip()[-300:]}")
+            return json.loads(done.stdout)["id"]
+        with file.open("rb") as content:
+            request = urllib.request.Request(url, content, method="POST", headers={
+                "Authorization": f"Bearer {self.token}", "Content-Type": kind, "Content-Length": str(file.stat().st_size), "User-Agent": "sidetrip"})
+            try:
+                with urllib.request.urlopen(request, timeout=600) as response:
+                    return json.loads(response.read())["id"]
+            except urllib.error.HTTPError as failure:
+                raise Stop(f"GitHub refuse l'envoi de {file.name} : HTTP {failure.code} {failure.read().decode(errors='replace')[:300]}")
+
     def pages(self, path):
         items, page = [], 1
         while True:

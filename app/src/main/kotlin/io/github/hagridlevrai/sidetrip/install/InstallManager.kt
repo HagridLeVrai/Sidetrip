@@ -166,7 +166,7 @@ class InstallManager(
         val part = File(apkDir, "${blob.sha}.part")
         set(app.id, InstallState.Downloading(0, blob.size))
         try {
-            api.download(blob.sha, part, blob.size) { done, total ->
+            api.download(blob, part) { done, total ->
                 set(app.id, InstallState.Downloading(done, total))
             }
             if (expected != null && part.sha256() != expected) throw InstallException(InstallError.CORRUPTED)

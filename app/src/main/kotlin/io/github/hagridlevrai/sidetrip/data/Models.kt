@@ -30,6 +30,8 @@ data class Release(
     val publishedAt: String? = null,
     /** File name of the APK, next to `app.json`. */
     val apk: String,
+    /** Id of the file in the repository's GitHub releases, for an APK too big for git: it is not next to `app.json` then. */
+    val asset: Long? = null,
     val size: Long = 0,
     val sha256: String? = null,
     /** SHA-256 of the signing certificate, to spot an update Android would refuse. */
@@ -43,8 +45,9 @@ data class Release(
     val commit: String? = null,
 )
 
+/** Where an APK is: a file of the repository, or one of its GitHub releases when [asset] is given. */
 @Serializable
-data class ApkBlob(val sha: String, val size: Long)
+data class ApkBlob(val sha: String, val size: Long, val asset: Long? = null)
 
 /** What is kept on the phone for one app of the store. */
 @Serializable

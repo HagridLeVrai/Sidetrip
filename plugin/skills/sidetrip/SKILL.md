@@ -32,7 +32,7 @@ Avant de publier :
 - **`versionCode`** augmente à chaque fois. Android refuse une mise à jour sinon.
 - **`applicationId`** ne change jamais au cours de la vie de l'app : un autre identifiant est une autre app.
 - **`targetSdk`** vaut 35 ou plus. En dessous, Android redemande une confirmation à chaque mise à jour.
-- **Taille** : `arm64-v8a` seul suffit pour un téléphone, et R8 allège beaucoup. GitHub refuse les fichiers de plus de 100 Mo.
+- **Taille** : `arm64-v8a` seul suffit pour un téléphone, et R8 allège beaucoup. Au-delà de 100 Mo, git refuse le fichier : le script met l'APK dans une release GitHub du store, jusqu'à 2 Go. Il lui faut alors `gh` ou `GH_TOKEN`, et Sidetrip 0.2.0 ou plus sur le téléphone. N'allège pas l'app pour passer sous la limite si l'utilisateur ne l'a pas demandé.
 
 Ce que l'utilisateur lira :
 

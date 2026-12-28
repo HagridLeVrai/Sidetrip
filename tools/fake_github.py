@@ -3,8 +3,8 @@
 
     python3 tools/fake_github.py /tmp/apk-store.git --port 8080
 
-The repository is a bare one; anything can be pushed to it while the server runs. Issues live in
-memory. The only accepted token is "test-token".
+The repository is a bare one; anything can be pushed to it while the server runs. Issues and releases
+live in memory. The only accepted token is "test-token".
 """
 import argparse
 import base64
@@ -31,6 +31,7 @@ class Store:
     def __init__(self, git_dir, full_name):
         self.git_dir, self.full_name = git_dir, full_name
         self.issues, self.comments, self.next_id = {}, {}, 1000
+        self.releases, self.assets = {}, {}
 
     def git(self, *args, data=None, env=None):
         done = subprocess.run(["git", "--git-dir", self.git_dir, *args], input=data, capture_output=True, env=env)
@@ -96,7 +97,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def handle_any(self):
         length = int(self.headers.get("Content-Length") or 0)
-        payload = json.loads(self.rfile.read(length)) if length else {}
+        content = self.rfile.read(length)
+        is_json = "json" in (self.headers.get("Content-Type") or "json")
+        payload = content if not is_json else json.loads(content) if length else {}
         if self.headers.get("Authorization") != f"Bearer {TOKEN}":
             return self.answer(401, {"message": "Bad credentials"})
         url = urlparse(self.path)
@@ -143,6 +146,31 @@ class Handler(BaseHTTPRequestHandler):
         if path == "git/refs" and method == "POST":
             store.git("update-ref", payload["ref"], payload["sha"])
             return self.answer(201, {"ref": payload["ref"]})
+        if path == "releases" and method == "POST":
+            if any(r["tag_name"] == payload["tag_name"] for r in store.releases.values()):
+                return self.answer(422, {"message": "Validation Failed", "errors": [{"code": "already_exists"}]})
+            number = store.new_id()
+            store.releases[number] = {"id": number, **payload}
+            store.git("update-ref", f"refs/tags/{payload['tag_name']}", "refs/heads/main")
+            return self.answer(201, store.releases[number])
+        if match := re.fullmatch(r"releases/tags/(.+)", path):
+            found = [r for r in store.releases.values() if r["tag_name"] == match[1]]
+            return self.answer(200, found[0]) if found else self.answer(404, {"message": "Not Found"})
+        if (match := re.fullmatch(r"releases/(\d+)/assets", path)) and method == "POST":
+            number = store.new_id()
+            store.assets[number] = (int(match[1]), payload)
+            return self.answer(201, {"id": number, "name": query["name"], "size": len(payload)})
+        if match := re.fullmatch(r"releases/assets/(\d+)", path):
+            if int(match[1]) not in store.assets:
+                return self.answer(404, {"message": "Not Found"})
+            return self.answer(200, store.assets[int(match[1])][1], "application/octet-stream")
+        if (match := re.fullmatch(r"releases/(\d+)", path)) and method == "DELETE":
+            store.releases.pop(int(match[1]))
+            store.assets = {k: v for k, v in store.assets.items() if v[0] != int(match[1])}
+            return self.answer(204)
+        if (match := re.fullmatch(r"git/refs/(tags/.+)", path)) and method == "DELETE":
+            store.git("update-ref", "-d", f"refs/{match[1]}")
+            return self.answer(204)
         if match := re.fullmatch(r"contents/(.+)", path):
             if method == "PUT":
                 commit = store.put_file(match[1], base64.b64decode(payload["content"]), payload["message"], payload["branch"])

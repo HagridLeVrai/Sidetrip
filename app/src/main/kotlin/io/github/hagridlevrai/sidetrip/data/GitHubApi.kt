@@ -118,10 +118,14 @@ class GitHubApi(
 
     suspend fun blob(sha: String): ByteArray = call(request("git/blobs/$sha", accept = RAW)) { it.body.bytes() }
 
-    /** Downloads a file of up to 100 MB, the limit GitHub sets on this route. */
-    suspend fun download(sha: String, target: File, size: Long, onProgress: (Long, Long) -> Unit) {
-        call(request("git/blobs/$sha", accept = RAW)) { response ->
-            val total = response.body.contentLength().takeIf { it > 0 } ?: size
+    /** Downloads an APK: from git up to 100 MB, the limit GitHub sets there, from the releases above. */
+    suspend fun download(apk: ApkBlob, target: File, onProgress: (Long, Long) -> Unit) {
+        val request = when (apk.asset) {
+            null -> request("git/blobs/${apk.sha}", accept = RAW)
+            else -> request("releases/assets/${apk.asset}", accept = BINARY)
+        }
+        call(request) { response ->
+            val total = response.body.contentLength().takeIf { it > 0 } ?: apk.size
             var done = 0L
             val buffer = ByteArray(64 * 1024)
             target.outputStream().use { out ->
@@ -296,6 +300,7 @@ class GitHubApi(
     private companion object {
         const val JSON = "application/vnd.github+json"
         const val RAW = "application/vnd.github.raw+json"
+        const val BINARY = "application/octet-stream"
         const val PER_PAGE = 100
         const val MAX_PAGES = 10
         val MEDIA_JSON = "application/json".toMediaType()

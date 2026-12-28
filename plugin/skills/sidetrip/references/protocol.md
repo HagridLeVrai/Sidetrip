@@ -39,6 +39,8 @@ signing/test.properties, test.jks    la clé de test commune
 
 `sha256` est celle du fichier, `certSha256` celle du certificat de signature. La version la plus récente vient en premier. Une version sans APK reste dans l'historique mais ne s'installe plus. L'APK et `app.json` partent dans le même commit, sur `main`.
 
+Un APK de plus de 100 Mo ne va pas dans git. Il est le seul fichier d'une release GitHub du store, marquée « prerelease », dont le tag est `<applicationId>-<versionCode>-<7 premiers caractères de sha256>`. La version porte alors `"asset"`, l'identifiant de ce fichier chez GitHub, et `size` doit être exact. Envoie-le avant de pousser `app.json`.
+
 ## Les retours
 
 Un retour est une issue. Tout ce qui est écrit par l'app ou par toi finit par un marqueur caché, car vous utilisez le même compte GitHub :

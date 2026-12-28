@@ -23,6 +23,8 @@ class FakeGitHub : AutoCloseable {
     val server = MockWebServer()
     val files = sortedMapOf<String, ByteArray>()
     val branches = mutableMapOf("main" to mutableMapOf<String, ByteArray>())
+    /** Files of the releases, by id. */
+    val assets = mutableMapOf<Long, ByteArray>()
     val issues = sortedMapOf<Int, JsonObject>()
     val comments = mutableMapOf<Int, MutableList<JsonObject>>()
 
@@ -106,6 +108,8 @@ class FakeGitHub : AutoCloseable {
             path.isEmpty() -> json(200, """{"full_name":"me/apk-store","private":true,"default_branch":"main"}""")
             path.startsWith("git/trees/") -> tree(request.headers["If-None-Match"])
             path.startsWith("git/blobs/") -> files.values.firstOrNull { sha(it) == parts.last() }?.let(::raw) ?: json(404, "{}")
+            path.startsWith("releases/assets/") && request.headers["Accept"] == "application/octet-stream" ->
+                assets[parts.last().toLong()]?.let(::raw) ?: json(404, "{}")
             path.startsWith("git/ref/heads/") -> json(200, """{"object":{"sha":"head"}}""")
             path == "git/refs" -> {
                 branches[body!!.text("ref").substringAfterLast('/')] = mutableMapOf()

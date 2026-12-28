@@ -81,6 +81,27 @@ class StoreRepositoryTest {
     }
 
     @Test
+    fun `an APK too big for git is offered from the releases`() = runTest {
+        gitHub.publish("a", manifest("a", 1, extra = ""","asset":7,"size":265000000"""))
+        val store = store()
+        assertEquals(listOf(1L), store.sync().map { it.release.versionCode })
+        assertEquals(ApkBlob("asset-7", 265_000_000, asset = 7), store.app("a")!!.entry.apks[1])
+    }
+
+    @Test
+    fun `what an older app could not read is read again after its update`() = runTest {
+        gitHub.publish("a", manifest("a", 1, extra = ""","asset":7"""))
+        store().sync()
+        val cache = File(folder.root, "store/catalogue.json")
+        cache.writeText(cache.readText().replace(""","asset":7""", "").replace(Regex(""""apks":\{[^}]*\}\}"""), """"apks":{}""").replace(Regex(""","format":\d+"""), ""))
+        val store = store()
+        assertEquals("A", store.app("a")?.name)
+        assertFalse(store.app("a")!!.toInstall)
+        store.sync()
+        assertTrue(store.app("a")!!.toInstall)
+    }
+
+    @Test
     fun `a broken file does not hide the other apps`() = runTest {
         gitHub.publish("a", manifest("a", 1), 1)
         gitHub.publish("b", "{ oops", 1)
