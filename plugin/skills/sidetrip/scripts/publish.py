@@ -39,6 +39,8 @@ WARN_APK = 50 * 1000 * 1000
 KEY = "signing/test.properties"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "sidetrip"
 TOOLS_URL = "https://dl.google.com/android/repository/build-tools_r35_{}.zip"
+TOOLS = ("aapt2", "apksigner", "zipalign")
+SDKS = ("~/Android/Sdk", "~/AppData/Local/Android/Sdk", "~/Library/Android/sdk", "/opt/android-sdk", "/usr/lib/android-sdk")
 
 
 class Stop(Exception):
@@ -59,14 +61,19 @@ def text(*command, **kwargs):
 # --- Android's tools -------------------------------------------------------------------------
 
 
+def tools_in(folder):
+    """name -> file, or None when one is missing. On Windows they are aapt2.exe, zipalign.exe and apksigner.bat."""
+    found = {name: next((f for end in ("", ".exe", ".bat") if (f := folder / (name + end)).is_file()), None) for name in TOOLS}
+    return found if all(found.values()) else None
+
+
 def find_tools():
     folders = []
-    for root in (os.environ.get("ANDROID_HOME"), os.environ.get("ANDROID_SDK_ROOT"), "~/Android/Sdk", "~/Library/Android/sdk", "/opt/android-sdk", "/usr/lib/android-sdk"):
+    for root in (os.environ.get("ANDROID_HOME"), os.environ.get("ANDROID_SDK_ROOT"), *SDKS):
         if root:
-            folders += Path(root).expanduser().glob("build-tools/*")
-    folders = [f for f in folders if (f / "aapt2").exists() and (f / "apksigner").exists()]
+            folders += [f for f in Path(root).expanduser().glob("build-tools/*") if tools_in(f)]
     if folders:
-        return max(folders, key=lambda f: [int(n) for n in re.findall(r"\d+", f.name)])
+        return tools_in(max(folders, key=lambda f: [int(n) for n in re.findall(r"\d+", f.name)]))
     kept = CACHE / "build-tools"
     if not kept.exists():
         system = {"Linux": "linux", "Darwin": "macosx", "Windows": "windows"}[platform.system()]
@@ -78,11 +85,11 @@ def find_tools():
             with zipfile.ZipFile(archive) as z:
                 z.extractall(temp)
             folder = next(Path(temp).glob("android-*"))
-            for name in ("aapt2", "apksigner", "zipalign"):
+            for name in TOOLS:
                 for tool in folder.glob(name + "*"):
                     tool.chmod(0o755)
             folder.rename(kept)
-    return kept
+    return tools_in(kept)
 
 
 class Apk:
@@ -90,7 +97,7 @@ class Apk:
         self.path, self.tools = Path(path), tools
         if not self.path.is_file():
             raise Stop(f"APK introuvable : {path}")
-        self.badging = text(tools / "aapt2", "dump", "badging", self.path)
+        self.badging = text(tools["aapt2"], "dump", "badging", self.path)
         package = re.search(r"package: name='([^']+)' versionCode='(\d*)' versionName='([^']*)'", self.badging)
         if not package:
             raise Stop("Ce fichier n'est pas un APK lisible.")
@@ -107,7 +114,7 @@ class Apk:
         return self.id
 
     def certificate(self):
-        out = run(self.tools / "apksigner", "verify", "--print-certs", self.path, check=False).stdout.decode(errors="replace")
+        out = run(self.tools["apksigner"], "verify", "--print-certs", self.path, check=False).stdout.decode(errors="replace")
         found = re.search(r"certificate SHA-256 digest: ([0-9a-f]{64})", out)
         return found[1] if found else None
 
@@ -117,7 +124,7 @@ class Apk:
         """id -> (name, [(configuration, value)])"""
         if self._resources is None:
             self._resources, current = {}, None
-            for line in text(self.tools / "aapt2", "dump", "resources", self.path).splitlines():
+            for line in text(self.tools["aapt2"], "dump", "resources", self.path).splitlines():
                 if found := re.match(r"\s*resource (0x[0-9a-f]+) (\S+)", line):
                     current = (found[2], [])
                     self._resources[found[1]] = current
@@ -149,7 +156,7 @@ class Apk:
         """Nested (tag, attributes, children), from aapt2's own dump."""
         root = ("", {}, [])
         stack = [(-1, root)]
-        for line in text(self.tools / "aapt2", "dump", "xmltree", "--file", path, self.path).splitlines():
+        for line in text(self.tools["aapt2"], "dump", "xmltree", "--file", path, self.path).splitlines():
             depth = len(line) - len(line.lstrip())
             if found := re.match(r"\s*E: (\S+)", line):
                 node = (found[1], {}, [])
@@ -300,8 +307,8 @@ class Store:
 
     def push(self, message, branch="main"):
         tree = self.git("write-tree").stdout.decode().strip()
-        who = [f"-c{k}={v}" for k, v in (("user.name", "Claude"), ("user.email", "noreply@anthropic.com"))
-               if not self.git("config", k, check=False).stdout.strip()]
+        who = [part for k, v in (("user.name", "Claude"), ("user.email", "noreply@anthropic.com"))
+               if not self.git("config", k, check=False).stdout.strip() for part in ("-c", f"{k}={v}")]
         parent = ["-p", self.head] if self.head else []
         commit = run("git", *who, "--git-dir", self.dir, "commit-tree", tree, *parent, "-m", message, env=self.index).stdout.decode().strip()
         return self.git("push", "-q", self.remote, f"{commit}:refs/heads/{branch}", check=False)
@@ -329,9 +336,9 @@ def signing_key(store, folder):
 def sign(apk, tools, path, key, folder):
     signed = Path(folder) / "signed.apk"
     aligned = Path(folder) / "aligned.apk"
-    run(tools / "zipalign", "-P", "16", "-f", "4", apk.path, aligned)
+    run(tools["zipalign"], "-P", "16", "-f", "4", apk.path, aligned)
     secret = {"KS_PASS": key["storePassword"], "KEY_PASS": key["keyPassword"]}
-    run(tools / "apksigner", "sign", "--ks", path, "--ks-key-alias", key["keyAlias"], "--ks-pass", "env:KS_PASS", "--key-pass", "env:KEY_PASS",
+    run(tools["apksigner"], "sign", "--ks", path, "--ks-key-alias", key["keyAlias"], "--ks-pass", "env:KS_PASS", "--key-pass", "env:KEY_PASS",
         "--out", signed, aligned, env=secret)
     return Apk(signed, tools)
 
