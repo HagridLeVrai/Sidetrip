@@ -55,7 +55,8 @@ def run(*command, data=None, env=None, check=True):
 
 
 def text(*command, **kwargs):
-    return run(*command, **kwargs).stdout.decode(errors="replace")
+    """What it printed, with the same ends of lines on every system."""
+    return run(*command, **kwargs).stdout.decode(errors="replace").replace("\r\n", "\n")
 
 
 # --- Android's tools -------------------------------------------------------------------------
