@@ -25,7 +25,7 @@ SCALE = 1.7
 FRAME_MS = 48
 LAST_FRAME_MS = 1_200
 #: Each language of the README, and what its pictures with text add to their name.
-LANGUAGES = {"en": "", "fr": ".fr"}
+LANGUAGES = {"en": ".en", "fr": ".fr"}
 TRANSLATE = "lang => document.querySelectorAll(`[data-${lang}]`).forEach(it => { it.innerHTML = it.dataset[lang]; })"
 
 

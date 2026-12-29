@@ -1,6 +1,6 @@
 <p align="right"><b>English</b> | <a href="README.fr.md">Français</a></p>
 
-<picture><img src="docs/sidetrip.webp" width="100%" alt="Sidetrip installs and tests the apps your AI builds. A new version lands, you install it. You show what’s wrong. Claude asks, then fixes it. You get the final say."></picture>
+<picture><img src="docs/sidetrip.en.webp" width="100%" alt="Sidetrip installs and tests the apps your AI builds. A new version lands, you install it. You show what’s wrong. Claude asks, then fixes it. You get the final say."></picture>
 
 Claude builds you an app. Sidetrip brings it to your phone, then takes your feedback back to Claude: circle the problem on a screenshot, dictate a few words, and the fixed version shows up in the same place.
 
@@ -46,8 +46,8 @@ Light or dark, in the color you want:
 ## How it travels
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="docs/route-dark.png">
-<img src="docs/route-light.png" width="100%" alt="Claude sends APKs and questions to apk-store, your private GitHub repo. Your phone gets new versions from it, and sends your screenshots and replies to it.">
+<source media="(prefers-color-scheme: dark)" srcset="docs/route-dark.en.png">
+<img src="docs/route-light.en.png" width="100%" alt="Claude sends APKs and questions to apk-store, your private GitHub repo. Your phone gets new versions from it, and sends your screenshots and replies to it.">
 </picture>
 
 Everything lives in a private GitHub repo that you own. There is no server and no extra account.
