@@ -1,8 +1,13 @@
-<picture><img src="docs/sidetrip.webp" width="100%" alt="Sidetrip installe et teste les apps que ton IA construit. Une version arrive, tu l’installes. Tu montres ce qui cloche. Claude demande, puis corrige. Tu as le dernier mot."></picture>
+<p align="right"><b>English</b> | <a href="README.fr.md">Français</a></p>
 
-Claude te fait une app. Sidetrip l'amène sur ton téléphone, puis ramène tes retours à Claude : une capture entourée, deux mots dictés, et la version corrigée arrive au même endroit.
+<picture><img src="docs/sidetrip.webp" width="100%" alt="Sidetrip installs and tests the apps your AI builds. A new version lands, you install it. You show what’s wrong. Claude asks, then fixes it. You get the final say."></picture>
 
-## Ce que fait l'app
+Claude builds you an app. Sidetrip brings it to your phone, then takes your feedback back to Claude: circle the problem on a screenshot, dictate a few words, and the fixed version shows up in the same place.
+
+> [!NOTE]
+> The app and the skill are in French for now.
+
+## What the app does
 
 <!-- The non-breaking spaces keep the columns wide enough on a phone, where they scroll sideways. -->
 <table>
@@ -10,103 +15,103 @@ Claude te fait une app. Sidetrip l'amène sur ton téléphone, puis ramène tes 
 <td width="33%" valign="top">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/install-dark.png">
-<img src="docs/install-light.png" width="100%" alt="La page d’une app, avec le bouton Mettre à jour et les nouveautés de la version">
+<img src="docs/install-light.png" width="100%" alt="An app’s page, with the update button and what’s new in this version">
 </picture>
-<h3>Installer&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
-Tous tes APK au même endroit, avec les nouveautés de chaque version. Les mises à jour passent sans confirmation à partir d'Android 12, et tu peux revenir en arrière.
+<h3>Install&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
+All your APKs in one place, with what's new in each version. From Android 12 on, updates install without asking, and you can go back to an older version.
 </td>
 <td width="33%" valign="top">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/report-dark.png">
-<img src="docs/report-light.png" width="100%" alt="Une capture d’écran où le bug est entouré en rouge, avec le choix entre plantage, lenteur, bug et idée">
+<img src="docs/report-light.png" width="100%" alt="A screenshot with the bug circled in red, and a choice between crash, slowness, bug and idea">
 </picture>
-<h3>Signaler&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
-Partage une capture vers Sidetrip, entoure ce qui cloche, écris ou dicte. La version, le téléphone et le journal partent avec.
+<h3>Report&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
+Share a screenshot to Sidetrip, circle what's wrong, type or dictate. The version, the phone model and the log go with it.
 </td>
 <td width="33%" valign="top">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/follow-dark.png">
-<img src="docs/follow-light.png" width="100%" alt="La discussion avec Claude : la correction, la nouvelle version à installer, et les boutons Toujours là et C’est corrigé">
+<img src="docs/follow-light.png" width="100%" alt="The conversation with Claude: the fix, the new version to install, and the buttons “Still there” and “It’s fixed”">
 </picture>
-<h3>Suivre&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
-Chaque retour est une discussion. Claude propose des réponses toutes faites, annonce la version corrigée, et c'est toi qui dis si c'est réglé.
+<h3>Follow up&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
+Each report is a conversation. Claude suggests ready-made answers and tells you when a fix is out, and you decide whether it's solved.
 </td>
 </tr>
 </table>
 
-Clair ou sombre, avec la couleur que tu veux :
+Light or dark, in the color you want:
 
-<img src="docs/themes.png" width="100%" alt="L’écran d’accueil en bleu clair, vert clair, bleu sombre et orange sombre">
+<img src="docs/themes.png" width="100%" alt="The home screen in light blue, light green, dark blue and dark orange">
 
-## Par où ça passe
+## How it travels
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/route-dark.png">
-<img src="docs/route-light.png" width="100%" alt="Claude envoie les APK et ses questions dans apk-store, ton dépôt GitHub privé. Ton téléphone y prend les nouvelles versions et y dépose tes captures et tes réponses.">
+<img src="docs/route-light.png" width="100%" alt="Claude sends APKs and questions to apk-store, your private GitHub repo. Your phone gets new versions from it, and sends your screenshots and replies to it.">
 </picture>
 
-Tout tient dans un dépôt GitHub privé qui t'appartient. Il n'y a ni serveur, ni compte en plus.
+Everything lives in a private GitHub repo that you own. There is no server and no extra account.
 
-## Démarrer
+## Get started
 
-1. **Crée ton store** : un dépôt privé nommé [`apk-store`](https://github.com/new?name=apk-store&visibility=private).
-2. **Installe Sidetrip** sur ton téléphone (Android 8 ou plus). Pour construire l'APK, vois [le code](#le-code).
-3. **Relie les deux** : dans l'app, tape `ton-compte/apk-store` et touche **Créer le jeton**. Sur la page de GitHub, choisis *Only select repositories*, sélectionne `apk-store`, génère le jeton et colle-le dans l'app.
+1. **Create your store**: a private repo named [`apk-store`](https://github.com/new?name=apk-store&visibility=private).
+2. **Install Sidetrip** on your phone (Android 8 or later). To build the APK, see [the code](#the-code).
+3. **Connect the two**: in the app, type `your-account/apk-store` and tap **Créer le jeton** (create the token). On GitHub's page, choose *Only select repositories*, pick `apk-store`, generate the token and paste it into the app.
 
-Le jeton n'ouvre que ce dépôt. Il est chiffré sur ton téléphone et n'est envoyé qu'à GitHub.
+The token only opens that repo. It is encrypted on your phone and sent to GitHub only.
 
-## Le skill pour Claude
+## The skill for Claude
 
-Il apprend à Claude à publier dans ton store et à traiter tes retours.
+It teaches Claude to publish to your store and to handle your feedback.
 
-**Dans Claude Code, sur ton ordinateur**
+**In Claude Code, on your computer**
 
 ```bash
 claude plugin marketplace add HagridLeVrai/Sidetrip
 claude plugin install sidetrip@sidetrip
 ```
 
-**Sur claude.ai** : ajoute le dossier [`plugin/skills/sidetrip`](plugin/skills/sidetrip) à tes skills. Il sert alors dans tes discussions et dans tes sessions Claude Code dans le cloud.
+**On claude.ai**: add the [`plugin/skills/sidetrip`](plugin/skills/sidetrip) folder to your skills. It then works in your chats and in your Claude Code sessions in the cloud.
 
-Donne à la session l'accès à `apk-store`, puis demande simplement :
+Give the session access to `apk-store`, then just ask:
 
-> Mets-la sur Sidetrip.
+> Put it on Sidetrip.
 
-> Traite mes retours.
+> Handle my Sidetrip feedback.
 
-### Pour aller plus loin
+### Going further
 
-- **Corriger tout seul** : un retour lance une session Claude Code sans que tu ouvres quoi que ce soit. [Les étapes](plugin/skills/sidetrip/references/automatic-task.md)
-- **Signaler depuis l'app testée** : trois doigts posés sur l'écran, et la capture part avec le journal. [Le module à ajouter](plugin/skills/sidetrip/references/probe.md)
+- **Automatic fixes**: a report starts a Claude Code session without you opening anything. [The steps, in French](plugin/skills/sidetrip/references/automatic-task.md)
+- **Report from the app you're testing**: hold three fingers on the screen, and the screenshot leaves with the log. [The module to add, in French](plugin/skills/sidetrip/references/probe.md)
 
-## Le code
+## The code
 
-| Dossier | Contenu |
+| Folder | Contents |
 |---|---|
-| [`app`](app) | l'app Android, en Kotlin et Compose |
-| [`probe`](probe) | le module de test à mettre dans les apps, en Java et sans dépendance |
-| [`demo`](demo) | une petite app qui s'en sert |
-| [`plugin`](plugin) | le skill et ses scripts |
-| [`tools`](tools) | un faux GitHub pour essayer l'app sans compte, et les images de cette page |
+| [`app`](app) | the Android app, in Kotlin and Compose |
+| [`probe`](probe) | the test module to put in your apps, in Java with no dependencies |
+| [`demo`](demo) | a small app that uses it |
+| [`plugin`](plugin) | the skill and its scripts |
+| [`tools`](tools) | a fake GitHub to try the app without an account, and the pictures on this page |
 
 ```bash
-./gradlew :app:assembleDebug         # l'APK, dans app/build/outputs/apk/debug
-./gradlew :app:testDebugUnitTest     # les tests, et chaque écran dessiné dans app/build/screens
+./gradlew :app:assembleDebug         # the APK, in app/build/outputs/apk/debug
+./gradlew :app:testDebugUnitTest     # the tests, and every screen drawn in app/build/screens
 ```
 
 <details>
-<summary>Construire une version signée</summary>
+<summary>Build a signed version</summary>
 
-Passe un fichier de propriétés (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) :
+Pass a properties file (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`):
 
 ```bash
-./gradlew :app:assembleRelease -Psigning=/chemin/vers/cle.properties
+./gradlew :app:assembleRelease -Psigning=/path/to/key.properties
 ```
 
 </details>
 
 <details>
-<summary>Essayer l'app sans GitHub, dans un émulateur</summary>
+<summary>Try the app without GitHub, in an emulator</summary>
 
 ```bash
 git init --bare /tmp/apk-store.git
@@ -114,14 +119,14 @@ python3 tools/fake_github.py /tmp/apk-store.git --port 8080
 ./gradlew :app:installDebug -PgitHubApi=http://10.0.2.2:8080/
 ```
 
-Le dépôt s'appelle alors `tester/apk-store` et le jeton `test-token`.
+The repo is then `tester/apk-store` and the token `test-token`.
 
 </details>
 
 <details>
-<summary>Redessiner les images de cette page</summary>
+<summary>Redraw the pictures on this page</summary>
 
-Elles viennent des vrais écrans de l'app :
+They come from the app's real screens:
 
 ```bash
 pip install playwright opencv-python-headless
@@ -129,12 +134,12 @@ README_FILM=/tmp/film ./gradlew :app:testDebugUnitTest
 python3 tools/readme/build.py /tmp/film
 ```
 
-Il faut aussi Chrome et ffmpeg.
+You also need Chrome and ffmpeg.
 
 </details>
 
-## Licence
+## License
 
-[MIT](LICENSE). La police Google Sans Flex est sous [licence OFL](licenses/GoogleSansFlex-OFL.txt), les icônes Material Symbols sous licence Apache 2.0.
+[MIT](LICENSE). The Google Sans Flex font is under the [OFL](licenses/GoogleSansFlex-OFL.txt), and the Material Symbols icons are under Apache 2.0.
 
-Sidetrip n'est pas un produit d'Anthropic ni de GitHub.
+Sidetrip is not a product of Anthropic or GitHub.

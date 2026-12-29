@@ -24,10 +24,13 @@ DOCS = ROOT / "docs"
 SCALE = 1.7
 FRAME_MS = 48
 LAST_FRAME_MS = 1_200
+#: Each language of the README, and what its pictures with text add to their name.
+LANGUAGES = {"en": "", "fr": ".fr"}
+TRANSLATE = "lang => document.querySelectorAll(`[data-${lang}]`).forEach(it => { it.innerHTML = it.dataset[lang]; })"
 
 
-def pictures() -> tuple[list[np.ndarray], dict]:
-    """Writes the still pictures. Returns the card of the film at each step, without the phone's screen."""
+def pictures() -> tuple[dict[str, list[np.ndarray]], dict]:
+    """Writes the still pictures. Returns the card of the film at each step, by language, without the phone's screen."""
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="chrome")
         page = browser.new_page(viewport={"width": 1100, "height": 900}, device_scale_factor=2)
@@ -52,19 +55,25 @@ def pictures() -> tuple[list[np.ndarray], dict]:
 
         for dark in (False, True):
             dress(dark)
-            for name in ("install", "report", "follow", "route"):
+            for name in ("install", "report", "follow"):
                 page.locator(f"#{name}").screenshot(path=DOCS / f"{name}-{'dark' if dark else 'light'}.png", omit_background=True)
         page.locator("#themes").screenshot(path=DOCS / "themes.png", omit_background=True)
+        for language, suffix in LANGUAGES.items():
+            page.evaluate(TRANSLATE, language)
+            for dark in (False, True):
+                dress(dark)
+                page.locator("#route").screenshot(path=DOCS / f"route-{'dark' if dark else 'light'}{suffix}.png", omit_background=True)
 
         page.close()
         page = browser.new_page(viewport={"width": 1100, "height": 900}, device_scale_factor=SCALE)
         page.goto((HERE / "pictures.html").as_uri())
         page.evaluate("document.fonts.ready")
-        cards = []
-        for step in range(4):
+        cards = {language: [] for language in LANGUAGES}
+        for language, step in ((language, step) for language in LANGUAGES for step in range(4)):
+            page.evaluate(TRANSLATE, language)
             page.evaluate("on => document.querySelectorAll('#hero li').forEach((it, i) => it.classList.toggle('on', i === on))", step)
             shot = page.locator("#hero").screenshot(omit_background=True)
-            cards.append(cv2.imdecode(np.frombuffer(shot, np.uint8), cv2.IMREAD_UNCHANGED))
+            cards[language].append(cv2.imdecode(np.frombuffer(shot, np.uint8), cv2.IMREAD_UNCHANGED))
         slot = page.evaluate("""() => {
             const a = document.querySelector('#hero').getBoundingClientRect(), b = document.querySelector('#slot').getBoundingClientRect();
             return {x: b.x - a.x, y: b.y - a.y, width: b.width, height: b.height};
@@ -77,6 +86,13 @@ def main() -> None:
     film = Path(sys.argv[1])
     DOCS.mkdir(exist_ok=True)
     cards, slot = pictures()
+    for language, suffix in LANGUAGES.items():
+        encode(film, cards[language], slot, DOCS / f"sidetrip{suffix}.webp")
+    for file in sorted(DOCS.iterdir()):
+        print(f"{file.stat().st_size / 1000:8.0f} ko  {file.name}")
+
+
+def encode(film: Path, cards: list[np.ndarray], slot: dict, target: Path) -> None:
     x, y, width, height = slot["x"], slot["y"], slot["width"], slot["height"]
     steps = [int(line) - 1 for line in (film / "steps.txt").read_text().split()]
     names = [film / f"{index:04d}.png" for index in range(len(steps))]
@@ -92,7 +108,6 @@ def main() -> None:
     inside = cv2.merge([mask] * 4)
     outside = cv2.bitwise_not(inside)
 
-    target = DOCS / "sidetrip.webp"
     size = f"{cards[0].shape[1]}x{cards[0].shape[0]}"
     encoder = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", size, "-framerate", f"1000/{FRAME_MS}", "-i", "-",
@@ -117,8 +132,6 @@ def main() -> None:
     encoder.stdin.close()
     if encoder.wait():
         sys.exit("ffmpeg failed")
-    for file in sorted(DOCS.iterdir()):
-        print(f"{file.stat().st_size / 1000:8.0f} ko  {file.name}")
 
 
 if __name__ == "__main__":
