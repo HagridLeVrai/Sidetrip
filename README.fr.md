@@ -11,24 +11,24 @@ Claude te fait une app. Sidetrip l'amène sur ton téléphone, puis ramène tes 
 <tr>
 <td width="33%" valign="top">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="docs/install-dark.png">
-<img src="docs/install-light.png" width="100%" alt="La page d’une app, avec le bouton Mettre à jour et les nouveautés de la version">
+<source media="(prefers-color-scheme: dark)" srcset="docs/install-dark.fr.png">
+<img src="docs/install-light.fr.png" width="100%" alt="La page d’une app, avec le bouton Mettre à jour et les nouveautés de la version">
 </picture>
 <h3>Installer&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
 Tous tes APK au même endroit, avec les nouveautés de chaque version. Les mises à jour passent sans confirmation à partir d'Android 12, et tu peux revenir en arrière.
 </td>
 <td width="33%" valign="top">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="docs/report-dark.png">
-<img src="docs/report-light.png" width="100%" alt="Une capture d’écran où le bug est entouré en rouge, avec le choix entre plantage, lenteur, bug et idée">
+<source media="(prefers-color-scheme: dark)" srcset="docs/report-dark.fr.png">
+<img src="docs/report-light.fr.png" width="100%" alt="Une capture d’écran où le bug est entouré en rouge, avec le choix entre plantage, lenteur, bug et idée">
 </picture>
 <h3>Signaler&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
 Partage une capture vers Sidetrip, entoure ce qui cloche, écris ou dicte. La version, le téléphone et le journal partent avec.
 </td>
 <td width="33%" valign="top">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="docs/follow-dark.png">
-<img src="docs/follow-light.png" width="100%" alt="La discussion avec Claude : la correction, la nouvelle version à installer, et les boutons Toujours là et C’est corrigé">
+<source media="(prefers-color-scheme: dark)" srcset="docs/follow-dark.fr.png">
+<img src="docs/follow-light.fr.png" width="100%" alt="La discussion avec Claude : la correction, la nouvelle version à installer, et les boutons Toujours là et C’est corrigé">
 </picture>
 <h3>Suivre&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
 Chaque retour est une discussion. Claude propose des réponses toutes faites, annonce la version corrigée, et c'est toi qui dis si c'est réglé.
@@ -38,7 +38,7 @@ Chaque retour est une discussion. Claude propose des réponses toutes faites, an
 
 Clair ou sombre, avec la couleur que tu veux :
 
-<img src="docs/themes.png" width="100%" alt="L’écran d’accueil en bleu clair, vert clair, bleu sombre et orange sombre">
+<img src="docs/themes.fr.png" width="100%" alt="L’écran d’accueil en bleu clair, vert clair, bleu sombre et orange sombre">
 
 ## Par où ça passe
 
@@ -127,7 +127,8 @@ Elles viennent des vrais écrans de l'app :
 
 ```bash
 pip install playwright opencv-python-headless
-README_FILM=/tmp/film ./gradlew :app:testDebugUnitTest
+README_FILM=/tmp/film SCREENS_LANGUAGE=fr ./gradlew :app:testDebugUnitTest --rerun
+README_FILM=/tmp/film SCREENS_LANGUAGE=en ./gradlew :app:testDebugUnitTest --rerun
 python3 tools/readme/build.py /tmp/film
 ```
 

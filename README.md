@@ -5,7 +5,7 @@
 Claude builds you an app. Sidetrip brings it to your phone, then takes your feedback back to Claude: circle the problem on a screenshot, dictate a few words, and the fixed version shows up in the same place.
 
 > [!NOTE]
-> The app and the skill are in French for now.
+> The app follows your phone's language, in English or French. The skill is written in French for now.
 
 ## What the app does
 
@@ -14,24 +14,24 @@ Claude builds you an app. Sidetrip brings it to your phone, then takes your feed
 <tr>
 <td width="33%" valign="top">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="docs/install-dark.png">
-<img src="docs/install-light.png" width="100%" alt="An app’s page, with the update button and what’s new in this version">
+<source media="(prefers-color-scheme: dark)" srcset="docs/install-dark.en.png">
+<img src="docs/install-light.en.png" width="100%" alt="An app’s page, with the update button and what’s new in this version">
 </picture>
 <h3>Install&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
 All your APKs in one place, with what's new in each version. From Android 12 on, updates install without asking, and you can go back to an older version.
 </td>
 <td width="33%" valign="top">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="docs/report-dark.png">
-<img src="docs/report-light.png" width="100%" alt="A screenshot with the bug circled in red, and a choice between crash, slowness, bug and idea">
+<source media="(prefers-color-scheme: dark)" srcset="docs/report-dark.en.png">
+<img src="docs/report-light.en.png" width="100%" alt="A screenshot with the bug circled in red, and a choice between crash, slowness, bug and idea">
 </picture>
 <h3>Report&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
 Share a screenshot to Sidetrip, circle what's wrong, type or dictate. The version, the phone model and the log go with it.
 </td>
 <td width="33%" valign="top">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="docs/follow-dark.png">
-<img src="docs/follow-light.png" width="100%" alt="The conversation with Claude: the fix, the new version to install, and the buttons “Still there” and “It’s fixed”">
+<source media="(prefers-color-scheme: dark)" srcset="docs/follow-dark.en.png">
+<img src="docs/follow-light.en.png" width="100%" alt="The conversation with Claude: the fix, the new version to install, and the buttons “Still there” and “It’s fixed”">
 </picture>
 <h3>Follow up&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</h3>
 Each report is a conversation. Claude suggests ready-made answers and tells you when a fix is out, and you decide whether it's solved.
@@ -41,7 +41,7 @@ Each report is a conversation. Claude suggests ready-made answers and tells you 
 
 Light or dark, in the color you want:
 
-<img src="docs/themes.png" width="100%" alt="The home screen in light blue, light green, dark blue and dark orange">
+<img src="docs/themes.en.png" width="100%" alt="The home screen in light blue, light green, dark blue and dark orange">
 
 ## How it travels
 
@@ -56,7 +56,7 @@ Everything lives in a private GitHub repo that you own. There is no server and n
 
 1. **Create your store**: a private repo named [`apk-store`](https://github.com/new?name=apk-store&visibility=private).
 2. **Install Sidetrip** on your phone (Android 8 or later). To build the APK, see [the code](#the-code).
-3. **Connect the two**: in the app, type `your-account/apk-store` and tap **Créer le jeton** (create the token). On GitHub's page, choose *Only select repositories*, pick `apk-store`, generate the token and paste it into the app.
+3. **Connect the two**: in the app, type `your-account/apk-store` and tap **Create the token**. On GitHub's page, choose *Only select repositories*, pick `apk-store`, generate the token and paste it into the app.
 
 The token only opens that repo. It is encrypted on your phone and sent to GitHub only.
 
@@ -130,7 +130,8 @@ They come from the app's real screens:
 
 ```bash
 pip install playwright opencv-python-headless
-README_FILM=/tmp/film ./gradlew :app:testDebugUnitTest
+README_FILM=/tmp/film SCREENS_LANGUAGE=fr ./gradlew :app:testDebugUnitTest --rerun
+README_FILM=/tmp/film SCREENS_LANGUAGE=en ./gradlew :app:testDebugUnitTest --rerun
 python3 tools/readme/build.py /tmp/film
 ```
 

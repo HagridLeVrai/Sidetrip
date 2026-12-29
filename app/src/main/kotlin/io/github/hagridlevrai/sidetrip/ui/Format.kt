@@ -1,6 +1,7 @@
 package io.github.hagridlevrai.sidetrip.ui
 
 import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
@@ -40,19 +41,19 @@ fun String.toInstantOrNull(): Instant? = try {
     null
 }
 
-/** The hour for today, then "hier", then the date. */
+/** The hour for today, then "yesterday", then the date. */
 fun shortDate(context: Context, instant: Instant?, now: ZonedDateTime = ZonedDateTime.now()): String {
     val date = instant?.atZone(now.zone) ?: return ""
     val locale = context.resources.configuration.locales[0]
     return when {
         date.toLocalDate() == now.toLocalDate() -> date.format(DateTimeFormatter.ofPattern("HH:mm", locale))
         date.toLocalDate() == now.toLocalDate().minusDays(1) -> context.getString(R.string.yesterday)
-        date.year == now.year -> date.format(DateTimeFormatter.ofPattern("d MMM", locale))
-        else -> date.format(DateTimeFormatter.ofPattern("d MMM yyyy", locale))
+        date.year == now.year -> date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMM"), locale))
+        else -> date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMyyyy"), locale))
     }
 }
 
-/** Same thing inside a sentence: "installée à 11:51", "installée hier", "installée le 24 déc.". */
+/** Same thing inside a sentence: "installed at 11:51", "installed yesterday", "installed on Dec 24". */
 fun dateInSentence(context: Context, instant: Instant?, now: ZonedDateTime = ZonedDateTime.now()): String {
     val short = shortDate(context, instant, now)
     val day = instant?.atZone(now.zone)?.toLocalDate() ?: return ""

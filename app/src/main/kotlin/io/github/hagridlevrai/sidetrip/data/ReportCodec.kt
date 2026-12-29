@@ -1,6 +1,7 @@
 package io.github.hagridlevrai.sidetrip.data
 
 import kotlinx.serialization.Serializable
+import java.util.Locale
 
 /** Machine-readable part of an issue or a comment, hidden in an HTML comment. */
 @Serializable
@@ -48,9 +49,12 @@ object ReportCodec {
     private val image = Regex("""!\[[^\]]*]\([^)]*\)""")
     private val anyComment = Regex("""<!--.*?-->""", RegexOption.DOT_MATCHES_ALL)
 
+    /** The report is read in the language it was written in. */
+    private fun say(english: String, french: String) = if (Locale.getDefault().language == "fr") french else english
+
     fun title(text: String): String {
         val line = text.trim().lineSequence().firstOrNull().orEmpty().trim()
-        if (line.length <= 60) return line.trimEnd('.').ifEmpty { "Retour" }
+        if (line.length <= 60) return line.trimEnd('.').ifEmpty { say("Feedback", "Retour") }
         val cut = line.take(60).substringBeforeLast(' ').trimEnd(',', '.', ';', ':')
         return "$cut…"
     }
@@ -64,19 +68,19 @@ object ReportCodec {
         appendLine("|---|---|")
         row("App", listOfNotNull(context.appName, context.versionName, context.versionCode?.let { "($it)" }).joinToString(" "))
         context.commit?.let { row("Commit", "`$it`") }
-        row("Téléphone", context.device)
+        row(say("Phone", "Téléphone"), context.device)
         row("Android", context.android)
-        context.screen?.let { row("Écran", it) }
+        context.screen?.let { row(say("Screen", "Écran"), it) }
         context.extras.forEach { (k, v) -> row(k, v) }
         if (context.checks.isNotEmpty()) {
             appendLine()
-            appendLine("**Points à vérifier**")
+            appendLine("**${say("To check", "Points à vérifier")}**")
             appendLine()
             context.checks.forEach { (label, done) -> appendLine("- [${if (done) "x" else " "}] $label") }
         }
         context.log?.takeIf { it.isNotBlank() }?.let {
             appendLine()
-            appendLine("<details><summary>Journal</summary>")
+            appendLine("<details><summary>${say("Log", "Journal")}</summary>")
             appendLine()
             appendLine("````text")
             appendLine(it.takeLast(MAX_LOG).trim())

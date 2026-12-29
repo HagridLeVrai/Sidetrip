@@ -160,7 +160,7 @@ public final class Probe {
             return true;
         } catch (ActivityNotFoundException e) {
             if (Looper.myLooper() == Looper.getMainLooper()) {
-                Toast.makeText(activity, "Sidetrip n’est pas installé", Toast.LENGTH_LONG).show();
+                Toast.makeText(activity, say("Sidetrip isn’t installed", "Sidetrip n’est pas installé"), Toast.LENGTH_LONG).show();
             }
             return false;
         }
@@ -189,16 +189,20 @@ public final class Probe {
         return intent;
     }
 
+    private static String say(String english, String french) {
+        return "fr".equals(java.util.Locale.getDefault().getLanguage()) ? french : english;
+    }
+
     private static Bundle describe(Context context) {
         Bundle bundle = new Bundle();
         Debug.MemoryInfo memory = new Debug.MemoryInfo();
         Debug.getMemoryInfo(memory);
-        bundle.putString("Mémoire", memory.getTotalPss() / 1024 + " Mo");
+        bundle.putString(say("Memory", "Mémoire"), memory.getTotalPss() / 1024 + say(" MB", " Mo"));
         boolean portrait = context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
-        bundle.putString("Orientation", portrait ? "portrait" : "paysage");
+        bundle.putString("Orientation", portrait ? "portrait" : say("landscape", "paysage"));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             long seconds = (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()) / 1000;
-            bundle.putString("Ouverte depuis", seconds < 120 ? seconds + " s" : seconds / 60 + " min");
+            bundle.putString(say("Open for", "Ouverte depuis"), seconds < 120 ? seconds + " s" : seconds / 60 + " min");
         }
         synchronized (details) {
             for (Map.Entry<String, String> entry : details.entrySet()) bundle.putString(entry.getKey(), entry.getValue());

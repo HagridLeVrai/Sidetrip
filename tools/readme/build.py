@@ -2,10 +2,11 @@
 """Draws the pictures of the README from the app's own screens.
 
     pip install playwright opencv-python-headless
-    README_FILM=/tmp/film ./gradlew :app:testDebugUnitTest
+    README_FILM=/tmp/film SCREENS_LANGUAGE=fr ./gradlew :app:testDebugUnitTest --rerun
+    README_FILM=/tmp/film SCREENS_LANGUAGE=en ./gradlew :app:testDebugUnitTest --rerun
     python3 tools/readme/build.py /tmp/film
 
-The test draws every screen into app/build/screens and films the loop into the folder. This
+The test draws every screen into app/build/screens and films the loop into the folder, once per language. This
 script lays them out with pictures.html, in Chrome, and writes the results into docs/.
 """
 
@@ -24,7 +25,7 @@ DOCS = ROOT / "docs"
 SCALE = 1.7
 FRAME_MS = 48
 LAST_FRAME_MS = 1_200
-#: Each language of the README, and what its pictures with text add to their name.
+#: Each language of the README, and what its pictures add to their name.
 LANGUAGES = {"en": ".en", "fr": ".fr"}
 TRANSLATE = "lang => document.querySelectorAll(`[data-${lang}]`).forEach(it => { it.innerHTML = it.dataset[lang]; })"
 
@@ -36,7 +37,8 @@ def pictures() -> tuple[dict[str, list[np.ndarray]], dict]:
         page = browser.new_page(viewport={"width": 1100, "height": 900}, device_scale_factor=2)
         page.goto((HERE / "pictures.html").as_uri())
 
-        def dress(dark: bool) -> None:
+        def dress(language: str, dark: bool) -> None:
+            page.evaluate(TRANSLATE, language)
             page.evaluate(
                 """([screens, dark]) => {
                     document.body.classList.toggle('dark', dark);
@@ -48,21 +50,17 @@ def pictures() -> tuple[dict[str, list[np.ndarray]], dict]:
                         it.style.backgroundPosition = `0 -${it.dataset.from}px`;
                     });
                 }""",
-                [SCREENS.as_uri(), dark],
+                [(SCREENS / language).as_uri(), dark],
             )
             page.wait_for_load_state("networkidle")
             page.evaluate("document.fonts.ready")
 
-        for dark in (False, True):
-            dress(dark)
-            for name in ("install", "report", "follow"):
-                page.locator(f"#{name}").screenshot(path=DOCS / f"{name}-{'dark' if dark else 'light'}.png", omit_background=True)
-        page.locator("#themes").screenshot(path=DOCS / "themes.png", omit_background=True)
         for language, suffix in LANGUAGES.items():
-            page.evaluate(TRANSLATE, language)
             for dark in (False, True):
-                dress(dark)
-                page.locator("#route").screenshot(path=DOCS / f"route-{'dark' if dark else 'light'}{suffix}.png", omit_background=True)
+                dress(language, dark)
+                for name in ("install", "report", "follow", "route"):
+                    page.locator(f"#{name}").screenshot(path=DOCS / f"{name}-{'dark' if dark else 'light'}{suffix}.png", omit_background=True)
+            page.locator("#themes").screenshot(path=DOCS / f"themes{suffix}.png", omit_background=True)
 
         page.close()
         page = browser.new_page(viewport={"width": 1100, "height": 900}, device_scale_factor=SCALE)
@@ -87,7 +85,7 @@ def main() -> None:
     DOCS.mkdir(exist_ok=True)
     cards, slot = pictures()
     for language, suffix in LANGUAGES.items():
-        encode(film, cards[language], slot, DOCS / f"sidetrip{suffix}.webp")
+        encode(film / language, cards[language], slot, DOCS / f"sidetrip{suffix}.webp")
     for file in sorted(DOCS.iterdir()):
         print(f"{file.stat().st_size / 1000:8.0f} ko  {file.name}")
 

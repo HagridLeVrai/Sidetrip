@@ -67,7 +67,7 @@ fun cleanRepo(input: String): String? =
 /** GitHub's token page, filled in except for the repository, which only its owner can pick. */
 fun tokenPage(repo: String?): Uri = Uri.parse("https://github.com/settings/personal-access-tokens/new").buildUpon()
     .appendQueryParameter("name", "Sidetrip")
-    .appendQueryParameter("description", "Lire les APK et envoyer les retours depuis le téléphone")
+    .appendQueryParameter("description", "Read APKs and send feedback from the phone")
     .appendQueryParameter("expires_in", "366")
     .apply { repo?.substringBefore('/')?.let { appendQueryParameter("target_name", it) } }
     .appendQueryParameter("contents", "write")

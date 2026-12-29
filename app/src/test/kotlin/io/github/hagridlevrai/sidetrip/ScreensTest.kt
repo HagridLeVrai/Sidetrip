@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.hagridlevrai.sidetrip.Language.say
 import io.github.hagridlevrai.sidetrip.data.Accent
 import io.github.hagridlevrai.sidetrip.data.Account
 import io.github.hagridlevrai.sidetrip.data.Problem
@@ -43,7 +44,10 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "fr-w412dp-h915dp-420dpi", application = Application::class)
 class ScreensTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val language = Language.Rule()
+
+    @get:Rule(order = 1)
     val compose = createComposeRule()
 
     private val sync = SyncStatus(lastSuccess = System.currentTimeMillis())
@@ -62,7 +66,7 @@ class ScreensTest {
             SidetripTheme(if (dark) ThemeMode.DARK else ThemeMode.LIGHT, accent, content)
         }
         compose.mainClock.advanceTimeBy(1_500)
-        compose.onRoot().captureRoboImage("build/screens/$name.png")
+        compose.onRoot().captureRoboImage("${Language.folder}/$name.png")
     }
 
     @Test fun home() = draw("home") { HomeScreen(home, {}, {}) }
@@ -86,7 +90,7 @@ class ScreensTest {
     private fun appState() = AppScreenState(
         Samples.rebond,
         reports = listOf(Samples.collision, Samples.jump),
-        checked = setOf("Écouter si le son reste calé"),
+        checked = setOf(say("Écouter si le son reste calé", "Listen for the sound staying in sync")),
     )
 
     @Test fun appDownloading() = draw("app-downloading", dark = true) {
@@ -113,7 +117,7 @@ class ScreensTest {
             Mark(Tool.BLUR, Offset(0.04f, 0.05f), Offset(0.23f, 0.15f)),
             Mark(Tool.ARROW, Offset(0.24f, 0.62f), Offset(0.5f, 0.66f)),
         ),
-        text = "Au deuxième niveau, la balle traverse la raquette.",
+        text = say("Au deuxième niveau, la balle traverse la raquette.", "On level two, the ball goes through the paddle."),
         context = Samples.context,
     )
 
@@ -126,7 +130,7 @@ class ScreensTest {
     }
 
     @Test fun threadQuestion() = draw("thread-question", dark = true) {
-        ThreadScreen(ThreadState(Samples.question, Samples.potager, draft = "Plutôt vers 19 h"), {}, { null })
+        ThreadScreen(ThreadState(Samples.question, Samples.potager, draft = say("Plutôt vers 19 h", "Around 7 pm instead")), {}, { null })
     }
 
     @Test fun reports() = draw("reports") {

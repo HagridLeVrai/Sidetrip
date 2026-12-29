@@ -25,10 +25,15 @@ android {
         applicationId = "io.github.hagridlevrai.sidetrip"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         buildConfigField("String", "GITHUB_API", "\"$gitHubApi\"")
         manifestPlaceholders["cleartext"] = gitHubApi.startsWith("http://").toString()
+    }
+
+    androidResources {
+        localeFilters += listOf("en", "fr")
+        generateLocaleConfig = true
     }
 
     signingConfigs {

@@ -37,6 +37,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.hagridlevrai.sidetrip.Language.say
 import io.github.hagridlevrai.sidetrip.data.Accent
 import io.github.hagridlevrai.sidetrip.data.Author
 import io.github.hagridlevrai.sidetrip.data.InstalledApp
@@ -63,6 +64,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -77,12 +79,15 @@ import java.time.Instant
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "fr-w412dp-h836dp-hdpi", application = Application::class)
 class ReadmeFilmTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val language = Language.Rule()
+
+    @get:Rule(order = 1)
     val compose = createComposeRule()
 
     private enum class Scene { HOME, EDITOR, THREAD }
 
-    private val folder = System.getenv("README_FILM")?.let(::File)
+    private val folder = System.getenv("README_FILM")?.let { File(it, Language.code) }
     private val steps = StringBuilder()
     private var frame = 0
     private var step = 1
@@ -112,25 +117,25 @@ class ReadmeFilmTest {
 
         // Claude has published a version.
         shoot(1_000)
-        tap(hasText("Installer"))
+        tap(hasText(string(R.string.install)))
         download { install = it }
         set { rebond = rebond(installed = 30, latest = 30) }
         shoot(700)
 
         // The tester shows what is wrong.
         step = 2
-        tap(hasText("Signaler"))
+        tap(hasText(string(R.string.report)))
         set { scene = Scene.EDITOR; clock = "11:42" }
         shoot(700)
         circle()
         shoot(200)
-        val words = "Au deuxième niveau, la balle traverse la raquette.".split(' ')
+        val words = say("Au deuxième niveau, la balle traverse la raquette.", "On level two, the ball goes through the paddle.").split(' ')
         for (count in 1..words.size) {
             set { editor = editor.copy(text = words.take(count).joinToString(" ")) }
             shoot(96)
         }
         shoot(600)
-        tap(hasText("Envoyer"))
+        tap(hasText(string(R.string.send)))
         set {
             val jpeg = exportPicture(Samples.picture(), editor.marks)
             capture = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size).asImageBitmap()
@@ -142,10 +147,10 @@ class ReadmeFilmTest {
         step = 3
         set {
             clock = "11:43"
-            say(Samples.collision.messages[1].copy(text = "Reproduit. Ça arrive aussi de nuit ?", choices = listOf("Oui", "Non")), Labels.QUESTION)
+            say(Samples.collision.messages[1].copy(text = say("Reproduit. Ça arrive aussi de nuit ?", "Reproduced. Does it happen at night too?"), choices = listOf(say("Oui", "Yes"), say("Non", "No"))), Labels.QUESTION)
         }
         shoot(1_200)
-        tap(hasText("Oui"))
+        tap(hasText(say("Oui", "Yes")))
         shoot(700)
         set {
             clock = "11:51"
@@ -156,11 +161,11 @@ class ReadmeFilmTest {
 
         // The tester has the last word.
         step = 4
-        tap(hasText("Installer"))
+        tap(hasText(string(R.string.install)))
         download { install = it }
         set { rebond = rebond(installed = 31, latest = 31) }
         shoot(500)
-        tap(hasText("C’est corrigé"))
+        tap(hasText(string(R.string.its_fixed)))
         shoot(1_700)
         File(folder, "steps.txt").writeText(steps.toString())
     }
@@ -231,6 +236,8 @@ class ReadmeFilmTest {
         report = report.copy(messages = report.messages + message, labels = listOf("bug", status))
     }
 
+    private fun string(id: Int) = RuntimeEnvironment.getApplication().getString(id)
+
     private fun set(change: () -> Unit) = compose.runOnUiThread(change)
 
     /** One picture every three frames of a 60 Hz screen. */
@@ -264,7 +271,7 @@ class ReadmeFilmTest {
     }
 
     private fun circle() {
-        val picture = compose.onAllNodes(hasContentDescription("Capture", substring = true))[0].fetchSemanticsNode().boundsInRoot
+        val picture = compose.onAllNodes(hasContentDescription(string(R.string.capture), substring = true))[0].fetchSemanticsNode().boundsInRoot
         fun at(x: Float, y: Float) = Offset(picture.left + picture.width * x, picture.top + picture.height * y)
         val from = at(0.53f, 0.55f)
         val to = at(0.78f, 0.81f)
